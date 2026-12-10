@@ -652,6 +652,7 @@ where
     let mut f_used_registers = None;
 
     let mut f_used_enumerations = None;
+    let mut f_used_enumerations_ids = None;
     let mut f_parent_reg_name = None;
 
     for e in parser {
@@ -1044,6 +1045,7 @@ where
                             write_start(args, &mut xml_out, "enumeratedValues")?;
                             if args.sanitize {
                                 f_used_enumerations = Some(HashSet::new());
+                                f_used_enumerations_ids = Some(HashSet::new());
                             }
                         }
 
@@ -1065,7 +1067,21 @@ where
                             match attr_name.as_ref() {
                                 "id" => {
                                     if value.len() > 0 {
-                                        f_id = Some(value)
+                                        let mut bitenum_name = value;
+                                        if let Some(ref mut used_enumeration_ids) =
+                                            f_used_enumerations_ids
+                                        {
+                                            while !used_enumeration_ids.insert(bitenum_name.clone())
+                                            {
+                                                eprintln!(
+                                                "Non-unique bitenum id {}. Appending underline.",
+                                                bitenum_name
+                                            );
+                                                bitenum_name.push('_');
+                                            }
+                                        }
+
+                                        f_id = Some(bitenum_name)
                                     }
                                 }
                                 "value" => {
